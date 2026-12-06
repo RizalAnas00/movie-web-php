@@ -7,6 +7,8 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -24,6 +26,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
+ * @property string|null $username
+ * @property string|null $avatar_path
+ * @property string|null $bio
+ * @property bool $is_admin
+ * @property Carbon|null $last_seen_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -47,6 +54,40 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             /* @chisel-2fa */
             'two_factor_confirmed_at' => 'datetime',
             /* @end-chisel-2fa */
+            'is_admin' => 'boolean',
+            'last_seen_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return HasMany<Review, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /**
+     * @return HasMany<Thread, $this>
+     */
+    public function threads(): HasMany
+    {
+        return $this->hasMany(Thread::class);
+    }
+
+    /**
+     * @return BelongsToMany<Movie, $this>
+     */
+    public function favoriteMovies(): BelongsToMany
+    {
+        return $this->belongsToMany(Movie::class, 'favorites')->withPivot('created_at');
+    }
+
+    /**
+     * @return BelongsToMany<Movie, $this>
+     */
+    public function watchlist(): BelongsToMany
+    {
+        return $this->belongsToMany(Movie::class, 'watchlist_items')->withPivot('note', 'watched_at', 'created_at');
     }
 }
